@@ -26,6 +26,14 @@ if (!token || !secret || !workerUrl) {
   process.exit(1);
 }
 
+if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(token)) {
+  console.error(
+    "BOT_TOKEN does not look like a bot token (expected <id>:<key>). " +
+      "Check .dev.vars or the environment variable.",
+  );
+  process.exit(1);
+}
+
 let parsedUrl;
 try {
   parsedUrl = new URL(workerUrl);
