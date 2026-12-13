@@ -26,6 +26,36 @@ if (!token || !secret || !workerUrl) {
   process.exit(1);
 }
 
+let parsedUrl;
+try {
+  parsedUrl = new URL(workerUrl);
+} catch {
+  console.error(
+    `WORKER_URL = "${workerUrl}" — this is not a full URL.\n` +
+      "Expected the public address of the Worker, e.g. https://quizbot.<subdomain>.workers.dev",
+  );
+  process.exit(1);
+}
+
+const host = parsedUrl.hostname;
+const isLocal =
+  ["localhost", "127.0.0.1", "0.0.0.0", "::1"].includes(host) ||
+  host.endsWith(".local");
+
+if (isLocal) {
+  console.error(
+    `WORKER_URL = ${workerUrl} — a local address. Telegram cannot deliver a webhook here.\n` +
+      "Use the public Worker URL (https://<name>.<subdomain>.workers.dev) " +
+      "or the public tunnel URL from `wrangler dev --tunnel`.",
+  );
+  process.exit(1);
+}
+
+if (parsedUrl.protocol !== "https:") {
+  console.error("Telegram only accepts webhooks over HTTPS.");
+  process.exit(1);
+}
+
 const url = `${workerUrl}/tg/${secret}`;
 const setRes = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
   method: "POST",

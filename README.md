@@ -18,29 +18,47 @@ All user-facing strings live in `src/i18n/ru.ts`.
 - a free Cloudflare account
 - a bot token from @BotFather
 
-## Local run
+## Running on a server
+
+`localhost:8787` is only the address of the local wrangler dev server; it has
+nothing to do with Telegram. The bot code never talks to localhost: the webhook
+always points at the public URL of the Worker, which is passed to `set-webhook`
+as `WORKER_URL` (usually `https://quizbot.<subdomain>.workers.dev`).
+
+You can skip the local run entirely and deploy straight from the server — see
+"Deployment". `set-webhook` now deliberately refuses to install a webhook on
+localhost/127.0.0.1 or on a non-HTTPS address.
+
+## Local run (optional)
+
+Only needed if you want to run the bot before deploying. On a server without a
+public URL Telegram cannot reach the webhook, so start a tunnel with wrangler
+itself:
 
 ```bash
 npm install
 cp .dev.vars.example .dev.vars   # fill in BOT_TOKEN and TG_SECRET
 npm run db:init:local
-npm run dev                      # http://localhost:8787
+npm run dev:tunnel               # wrangler prints a public https://...trycloudflare.com
 ```
 
-A local bot needs a public webhook URL (for example `cloudflared tunnel --url http://localhost:8787` or ngrok), then:
+In another terminal pass the tunnel URL it printed:
 
 ```bash
-WORKER_URL=https://<tunnel> npm run set-webhook
+WORKER_URL=https://<issued>.trycloudflare.com npm run set-webhook
 ```
 
-Check without Telegram:
+Check without Telegram (run on the server, not in a browser):
 
 ```bash
-curl -i http://localhost:8787/                     # 200 quizbot is alive
-curl -i -X POST http://localhost:8787/tg/<secret>  # 403 without the secret header
+curl -i http://127.0.0.1:8787/                     # 200 quizbot is alive
+curl -i -X POST http://127.0.0.1:8787/tg/<secret>  # 403 without the secret header
 ```
 
 ## Deployment
+
+All steps run on the server. The public URL (`*.workers.dev`) is issued by
+Cloudflare — your computer and localhost are not part of this setup.
 
 ```bash
 # 1. Create D1 and put the returned database_id into wrangler.jsonc
