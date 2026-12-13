@@ -55,6 +55,30 @@ curl -i http://127.0.0.1:8787/                     # 200 quizbot is alive
 curl -i -X POST http://127.0.0.1:8787/tg/<secret>  # 403 without the secret header
 ```
 
+## Server authentication (headless)
+
+`wrangler deploy`, `d1` and `dev --tunnel` require a login. On a server without
+a GUI, use the device flow — wrangler prints a link and a code that you can open
+on your phone or laptop:
+
+```bash
+npx wrangler login --device
+npx wrangler whoami      # should show the account
+```
+
+An alternative for CI/automation is an API token:
+
+```bash
+export CLOUDFLARE_API_TOKEN="..."   # dashboard -> My Profile -> API Tokens
+export CLOUDFLARE_ACCOUNT_ID="..."  # visible in the dashboard URL / right panel
+npx wrangler whoami
+```
+
+The token needs Workers (create/deploy) and D1 (create/query) permissions —
+the easiest is the "Edit Cloudflare Workers" template or Workers + D1 → Edit.
+`wrangler deploy --temporary` does not fit: it uses a temporary account without
+your D1 and secrets.
+
 ## Deployment
 
 All steps run on the server. The public URL (`*.workers.dev`) is issued by
@@ -62,7 +86,6 @@ Cloudflare — your computer and localhost are not part of this setup.
 
 ```bash
 # 1. Create D1 and put the returned database_id into wrangler.jsonc
-npx wrangler login
 npx wrangler d1 create quizbot
 
 # 2. Schema
