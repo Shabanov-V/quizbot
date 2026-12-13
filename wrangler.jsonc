@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quizbot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ADMIN_ID": "277237899",
+    "TEAM_CHAT_ID": "-1003639446337"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quizbot",
+      "database_id": "REPLACE_ME"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

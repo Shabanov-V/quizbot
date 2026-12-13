@@ -1,0 +1,26 @@
+{
+  "name": "quizbot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "set-webhook": "node scripts/set-webhook.mjs",
+    "db:init:local": "wrangler d1 execute quizbot --local --file=schema.sql",
+    "db:init:remote": "wrangler d1 execute quizbot --remote --file=schema.sql",
+    "db:seed:local": "wrangler d1 execute quizbot --local --file=seed.sql",
+    "db:seed:remote": "wrangler d1 execute quizbot --remote --file=seed.sql"
+  },
+  "dependencies": {
+    "grammy": "^1.48.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}
