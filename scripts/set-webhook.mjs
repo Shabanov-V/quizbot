@@ -81,6 +81,10 @@ if (!setData.ok) {
   process.exit(1);
 }
 
-console.log("Webhook set:", url);
+console.log("Webhook set:", `${workerUrl}/tg/<secret>`);
 const infoRes = await fetch(`https://api.telegram.org/bot${token}/getWebhookInfo`);
-console.log(JSON.stringify(await infoRes.json(), null, 2));
+const info = await infoRes.json();
+if (info?.result?.url) {
+  info.result.url = info.result.url.replace(secret, "<secret>");
+}
+console.log(JSON.stringify(info, null, 2));
